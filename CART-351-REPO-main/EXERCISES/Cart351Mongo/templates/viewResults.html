@@ -1,0 +1,23 @@
+<!-- will be a child of base-->
+{% extends "base.html" %}
+
+{% block content %}
+<p>The Results from the Plant Database :)</p>
+<h3> RESULT COUNT::: {{resultCount}} </h3>
+ <div id='back'>
+        {% for el in result %}
+    <div class='outer'>
+        <div class='content'>
+                {% for key, value in el.items() %}
+                {% if key != "imagePath" %}
+                  <p>  {{ key }}: {{ value }} </p>
+                {% endif %}
+        {% endfor %}
+        {% if el['imagePath'] %}
+        <img src="{{url_for('static',filename = el['imagePath'] )}}" />
+        {% endif %}
+    </div>
+    </div>
+     {% endfor %}
+</div>
+{% endblock %}

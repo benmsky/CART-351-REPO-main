@@ -1,0 +1,78 @@
+<!-- will be a child of base-->
+{% extends "base.html" %}
+
+{% block scriptblock %}
+  <script src="{{url_for('static',filename='js/script_post.js')}}"></script>
+{% endblock %}
+{% block content %}
+    <section class = "plant-collect">
+    <div class= "formContainer">
+<!--form done using more current tags... -->
+<form id = "insertPlantFormFetchPost">
+<!-- group the related elements in a form -->
+<h3> ADD A NEW PLANT AND AN IMAGE </h3>
+<fieldset>
+ <p>
+    <label>Owner Name:</label>
+    <input type="text" size="24" maxlength = "40" name = "o_name" required>
+</p>
+
+<p>
+    <label>Plant Name:</label>
+    <input type="text" size="24" maxlength = "40" name = "p_name" required>
+</p>
+
+<p>
+    <label>Plant Color:</label>
+    <input type="color" name = "p_color" required>
+</p>
+<div class="range-ui">
+
+<label>Plant Condition:</label>
+
+<div>
+  <input type="range" name="p_condition" min="0" max="100" value="0" step="1" list="values" />
+  <datalist id="values">
+  <option value="0" label="almost dead!"></option>
+  <option value="100" label="super-alive"></option>
+</datalist>
+</div>
+
+</div>
+
+<p>
+  <label>Home of Plant:</label>
+  <select name="plant-home" >
+  <option value="Montreal">Montreal</option>
+  <option value="Quebec City">Quebec City</option>
+  <option value="Ottawa">Ottawa</option>
+  <option value="Winnipeg">Winnipeg</option>
+    <option value="Vancouver">Vancouver</option>
+</select>
+</p>
+<p>
+    <label>Birth Date (DD-MM-YYYY):</label>
+    <input type="date" name="a_date" required>
+</p>
+<p>
+    <label>Description:</label>
+    <textarea type = "text" rows="4" cols="50" name = "a_descript" required></textarea>
+</p>
+<p>
+    <label>Upload Image:</label>
+    <input type="file" name='the_file' size=10 required />
+</p>
+ <p>
+    <label></label>
+    <input id = "submitPlant" type = "submit" name = "submit" value = "submit my info" id =buttonS />
+</p>
+ </fieldset>
+</form>
+</div>
+<div id="results">
+  <h4>RESULTS</h4>
+  <div id="result-container">
+    </div>
+</div>
+</section>
+{% endblock %}
