@@ -3,41 +3,70 @@
 <head>
   <title>Ben's CART 351 Page</title>
   <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" type="text/css" href="css/main.css">
 </head>
 <body>
     <!-- the header div -->
   <header>
-    <h2>Ben's CART 351 Page</h2>
-    <h3> Ben Macknofsky </h3>
-    <h4> Description: </h4>
-      <h4> My GitHub repo for CART 351: <a href="https://github.com/benmsky/CART-351-REPO-main">link</a></h4>
-    <p>Below is a list of links to the exercises and projects.</p>
+    <p class="kicker">CART 351 &middot; Fall 2026</p>
+    <h1>Ben Macknofsky</h1>
+    <p class="intro">Exercises, projects and a weekly journal for CART 351. All the code lives in my <a href="https://github.com/benmsky/CART-351-REPO-main">GitHub repo</a>.</p>
   </header>
   <!-- the main div -->
   <main>
-  
-    <p> <a href = "journal.html">LINK TO JOURNAL</a> </p>
-  
-  <p> EXERCISES </p>
-    <ul>
-          <li><a href="https://github.com/benmsky/CART-351-REPO-main/blob/main/CART-351-REPO-main/EXERCISES/exercise1.py"> Exercise 1 (Part A): Python foundations (exercise1.py)</a></li>
-          <li><a href="https://github.com/benmsky/CART-351-REPO-main/blob/main/CART-351-REPO-main/EXERCISES/exercise1_part2a.py"> Exercise 1 (Part Two A): Python lists, loops, split and join (exercise1_part2a.py)</a></li>
-          <li><a href="https://github.com/benmsky/CART-351-REPO-main/blob/main/CART-351-REPO-main/EXERCISES/exercise1_part2b.py"> Exercise 1 (Part Two B): Star Wars API planets with requests and rich (exercise1_part2b.py)</a></li>
-          <li><a href="https://github.com/benmsky/CART-351-REPO-main/tree/main/CART-351-REPO-main/EXERCISES/benjamin-macknofsky_exercise_two"> Exercise 2: Flask web server with the NASA API (benjamin-macknofsky_exercise_two)</a></li>
+
+    <a class="journal-card" href="journal.html">
+      <span class="kicker">Journal</span>
+      <span class="journal-title">Read my weekly entries &rarr;</span>
+    </a>
+
+    <section>
+      <h2>Exercises</h2>
+      <ul class="cards">
+        <li><a href="https://github.com/benmsky/CART-351-REPO-main/blob/main/CART-351-REPO-main/EXERCISES/exercise1.py">
+          <span class="card-label">Exercise 1 &middot; Part A</span>
+          <span class="card-title">Python foundations</span>
+        </a></li>
+        <li><a href="https://github.com/benmsky/CART-351-REPO-main/blob/main/CART-351-REPO-main/EXERCISES/exercise1_part2a.py">
+          <span class="card-label">Exercise 1 &middot; Part Two A</span>
+          <span class="card-title">Lists, loops, split and join</span>
+        </a></li>
+        <li><a href="https://github.com/benmsky/CART-351-REPO-main/blob/main/CART-351-REPO-main/EXERCISES/exercise1_part2b.py">
+          <span class="card-label">Exercise 1 &middot; Part Two B</span>
+          <span class="card-title">Star Wars planets with requests and rich</span>
+        </a></li>
+        <li><a href="https://github.com/benmsky/CART-351-REPO-main/tree/main/CART-351-REPO-main/EXERCISES/benjamin-macknofsky_exercise_two">
+          <span class="card-label">Exercise 2</span>
+          <span class="card-title">Flask and the NASA image API</span>
+        </a></li>
+        <li><a href="https://github.com/benmsky/CART-351-REPO-main/tree/main/CART-351-REPO-main/EXERCISES/benjamin-macknofsky_exercise_three">
+          <span class="card-label">Exercise 3</span>
+          <span class="card-title">Patterns and MongoDB</span>
+        </a></li>
       </ul>
-       <p> PROJECT I</p>
-      <ul>
-        <li><a href="#"> Project I download</a> </li>
-        <li><a href="#"> Project I :live:</a></li>
-        <li><a href="#"> Project I documentation:</a></li>
+    </section>
+
+    <section>
+      <h2>Projects</h2>
+      <ul class="cards">
+        <li><a href="https://github.com/benmsky/CART-351-REPO-main/tree/main/CART-351-REPO-main/MINI-PROJECTS/benjamin-macknofsky_mini_project_one">
+          <span class="card-label">Mini Project I</span>
+          <span class="card-title">Cloud Reading</span>
+        </a></li>
+        <li><a href="https://github.com/benmsky/CART-351-REPO-main/tree/main/CART-351-REPO-main/FEEDBACK">
+          <span class="card-label">Mini Project I</span>
+          <span class="card-title">Feedback on other projects</span>
+        </a></li>
+        <li class="soon">
+          <span class="card-label">Mini Project II</span>
+          <span class="card-title">Coming soon</span>
+        </li>
       </ul>
-      <p> PROJECT II </p>
-      <ul>
-        <li><a href="#"> Project II download</a> </li>
-        <li><a href="#"> Project II :live:</a></li>
-        <li><a href="#"> Project II documentation:</a></li>
-      </ul>
+    </section>
 
 </main>
   <!-- the footer div -->

@@ -1,7 +1,156 @@
+/* homepage */
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  font-family:"Roboto", sans-serif;
+  background:rgb(251, 246, 242);
+  color:rgb(45, 30, 50);
+}
+
+a{
+  color:rgb(185, 60, 170);
+}
+
+.kicker{
+  display:block;
+  font-size:13px;
+  font-weight:500;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  color:rgb(207, 78, 194);
+}
+
+header{
+  max-width:900px;
+  margin:0 auto;
+  padding:70px 24px 30px;
+}
+
+h1{
+  margin:8px 0 14px;
+  font-family:"Archivo", sans-serif;
+  font-size:56px;
+  font-weight:800;
+  line-height:1;
+}
+
+.intro{
+  max-width:540px;
+  font-size:18px;
+  line-height:1.6;
+  color:rgb(100, 85, 105);
+}
+
+main{
+  max-width:900px;
+  margin:0 auto;
+  padding:0 24px 60px;
+}
+
+/* big pink journal link */
+.journal-card{
+  display:block;
+  margin:20px 0 50px;
+  padding:28px 30px;
+  border-radius:14px;
+  background:rgb(207, 78, 194);
+  text-decoration:none;
+  transition:transform 0.2s;
+}
+.journal-card .kicker{
+  color:rgb(250, 220, 245);
+}
+.journal-title{
+  display:block;
+  margin-top:6px;
+  font-family:"Archivo", sans-serif;
+  font-size:30px;
+  font-weight:700;
+  color:white;
+}
+.journal-card:hover{
+  transform:translateY(-3px);
+}
+
+section{
+  margin-bottom:50px;
+}
 
 h2{
-  text-align: center;
+  margin-bottom:16px;
+  padding-bottom:10px;
+  font-family:"Archivo", sans-serif;
+  font-size:24px;
+  border-bottom:2px solid rgb(240, 215, 235);
 }
-h3{
-  text-align: center;
+
+/* grid of link cards */
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));
+  gap:14px;
+  list-style:none;
+}
+
+.cards a,
+.cards .soon{
+  display:block;
+  height:100%;
+  padding:18px 20px;
+  border:1px solid rgb(240, 215, 235);
+  border-radius:12px;
+  background:white;
+  text-decoration:none;
+  transition:border-color 0.2s, transform 0.2s;
+}
+
+.cards a:hover{
+  border-color:rgb(207, 78, 194);
+  transform:translateY(-2px);
+}
+
+.card-label{
+  display:block;
+  margin-bottom:6px;
+  font-size:12px;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  color:rgb(160, 140, 160);
+}
+
+.card-title{
+  display:block;
+  font-size:17px;
+  font-weight:500;
+  line-height:1.4;
+  color:rgb(45, 30, 50);
+}
+
+.cards .soon{
+  border-style:dashed;
+  background:transparent;
+}
+.cards .soon .card-title{
+  color:rgb(160, 140, 160);
+}
+
+footer{
+  padding:30px 24px;
+  text-align:center;
+  font-size:14px;
+  color:rgb(160, 140, 160);
+}
+
+@media (max-width:600px){
+  header{
+    padding-top:40px;
+  }
+  h1{
+    font-size:40px;
+  }
 }

@@ -1,37 +1,86 @@
+/* journal page */
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  font-family:"Roboto", sans-serif;
+  background:rgb(251, 246, 242);
+  color:rgb(45, 30, 50);
+}
+
+header{
+  max-width:760px;
+  display:flex;
+  flex-direction:column-reverse;
+  margin:0 auto;
+  padding:60px 24px 30px;
+}
+
+header p a{
+  font-size:15px;
+  color:rgb(185, 60, 170);
+  text-decoration:none;
+}
+header p a:hover{
+  text-decoration:underline;
+}
 
 h2{
-  text-align: center;
-}
-h3{
-  text-align: center;
+  margin-bottom:14px;
+  font-family:"Archivo", sans-serif;
+  font-size:48px;
+  font-weight:800;
+  line-height:1.05;
 }
 
+/* one column of entries, easier to read */
 main{
-background:#FAEBF8;
-padding:10px;
-display:flex;
-flex-wrap:wrap;
-width:90vw;
-margin:0 auto;
+  max-width:760px;
+  margin:0 auto;
+  padding:0 24px 60px;
+  display:flex;
+  flex-direction:column;
+  gap:24px;
 }
 
 section{
-background-color:#CF4EC2;
-width:40vw;
-margin-top:10px;
-margin-left:2vw;
-overflow:hidden;
+  border-radius:14px;
+  background:white;
+  border:1px solid rgb(240, 215, 235);
+  overflow:hidden;
 }
-section h4{
-margin-top:5px;
-color:#F0C7EC;
-text-align:center;
-font-family: Arial, Helvetica, sans-serif;
 
+section h4{
+  padding:14px 22px;
+  font-size:13px;
+  font-weight:500;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  color:white;
+  background:rgb(207, 78, 194);
 }
+
 section article{
-background-color:#DC7FD3;
-color:white;
-padding:10px;
-font-family: Arial, Helvetica, sans-serif;
+  padding:18px 22px 22px;
+  font-size:16px;
+  line-height:1.7;
+  /* keeps the blank lines between paragraphs */
+  white-space:pre-line;
+}
+
+footer{
+  padding:30px 24px;
+  text-align:center;
+  font-size:14px;
+  color:rgb(160, 140, 160);
+}
+
+@media (max-width:600px){
+  h2{
+    font-size:36px;
+  }
 }
