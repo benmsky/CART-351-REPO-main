@@ -1,45 +1,41 @@
-# CLOUD READING - CART 351 Mini-Project One
-# the flask side. saves what people see in the clouds and hands it back
+# CLOUD READING 2 - CART 351 Mini-Project Two
+# same flask side as mini 1, but the readings live in mongodb now instead of a json file
 from flask import Flask, render_template, request, jsonify
-from datetime import datetime
-import json
+from flask_pymongo import PyMongo
+from dotenv import load_dotenv
+from datetime import datetime, timezone
 import os
-import threading
+
+# the mongo login is in the .env (never goes on github)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+load_dotenv(os.path.join(BASE_DIR, ".env"))
+db_name = os.getenv("DATABASE_NAME")
+uri = os.getenv("MONGODB_URI") + f"/{db_name}?retryWrites=true&w=majority"
 
 app = Flask(__name__)
+app.config["MONGO_URI"] = uri
+mongo = PyMongo(app)
 
-# where all the readings get saved
-DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "guesses.json")
+# all the readings go in here, one document per reading
+readings = mongo.db.cloudReadings
 
-# 7 clouds, has to match clouds.js or stuff breaks
+# 7 clouds, has to match clouds.js
 NUM_CLOUDS = 7
 
-# 40 letters max, that's plenty for a cloud
+# 40 letters max, plenty for a cloud
 MAX_LENGTH = 40
 
-# so two people saving at the same time don't wipe each other out
-file_lock = threading.Lock()
 
-
-# JSON HELPERS
-# the file looks like this, writing it down so I don't forget:
-# { "3": [ {"text": "a dog", "time": "2026-11-14T15:02:11"} ], "5": [...] }
-
-def load_guesses():
-    # no file or it's empty, just start fresh
-    if not os.path.exists(DATA_FILE):
-        return {}
-    with open(DATA_FILE, "r", encoding="utf-8") as f:
-        text = f.read().strip()
-    if text == "":
-        return {}
-    return json.loads(text)
-
-
-def save_guesses(guesses):
-    os.makedirs(os.path.dirname(DATA_FILE), exist_ok=True)
-    with open(DATA_FILE, "w", encoding="utf-8") as f:
-        json.dump(guesses, f, indent=2, ensure_ascii=False)
+# turns mongo documents into the same shape the page already knows from mini 1:
+# { "3": [ {"text": "a dog", "time": "..."} ], "5": [...] }
+def group_by_cloud(docs):
+    grouped = {}
+    for d in docs:
+        grouped.setdefault(str(d["cloud"]), []).append({
+            "text": d["text"],
+            "time": d["time"].isoformat(timespec="seconds")
+        })
+    return grouped
 
 
 # main page
@@ -48,7 +44,7 @@ def index():
     return render_template("index.html")
 
 
-# FETCH POST: someone saw something, it comes in here
+# FETCH POST: someone saw something, it gets saved in mongo
 # looks like {"cloud": 3, "guess": "a dog"}
 @app.route("/api/guess", methods=["POST"])
 def add_guess():
@@ -65,31 +61,26 @@ def add_guess():
         return jsonify({"error": "you have to see something"}), 400
     guess = guess[:MAX_LENGTH]
 
-    reading = {
+    now = datetime.now(timezone.utc)
+    readings.insert_one({
+        "cloud": cloud,
         "text": guess,
-        "time": datetime.now().isoformat(timespec="seconds")
-    }
-
-    # add it and save. json wants the key as "3" not 3, kinda annoying but ok
-    with file_lock:
-        guesses = load_guesses()
-        guesses.setdefault(str(cloud), []).append(reading)
-        save_guesses(guesses)
-        readings_for_cloud = guesses[str(cloud)]
+        "time": now,
+        "day": now.strftime("%Y-%m-%d")  # which day's sky it was (for later)
+    })
 
     # send back everything people said about that cloud
-    return jsonify({"cloud": cloud, "readings": readings_for_cloud})
+    found = readings.find({"cloud": cloud}).sort("time", 1)
+    return jsonify({"cloud": cloud, "readings": group_by_cloud(found).get(str(cloud), [])})
 
 
 # FETCH GET: the page wants all the readings
 @app.route("/api/guesses")
 def get_guesses():
-    with file_lock:
-        guesses = load_guesses()
-    return jsonify(guesses)
+    return jsonify(group_by_cloud(readings.find().sort("time", 1)))
 
 
 #run
-# only runs on my laptop, pythonanywhere starts it its own way
+# only runs on my laptop
 if __name__ == "__main__":
     app.run(debug=True)
