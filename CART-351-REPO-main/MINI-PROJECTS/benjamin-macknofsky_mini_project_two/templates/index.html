@@ -1,0 +1,107 @@
+<!doctype html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+        <title>Cloud Reading</title>
+    </head>
+    <body>
+        <!-- the sky, p5 draws the clouds in here -->
+        <div id="sky"></div>
+
+        <!-- the hill -->
+        <div id="grass"></div>
+
+        <!-- desktop icon, brings the intro back -->
+        <button id="title" type="button">
+            <svg class="icon" viewBox="0 0 48 34" aria-hidden="true">
+                <circle cx="15" cy="21" r="10" />
+                <circle cx="26" cy="14" r="12" />
+                <circle cx="36" cy="21" r="9" />
+                <rect x="8" y="20" width="34" height="11" rx="5" />
+            </svg>
+            <span>Cloud Reading</span>
+        </button>
+
+        <!-- the box that pops up when you click a cloud -->
+        <form id="reading" class="xp-window" autocomplete="off">
+            <div class="title-bar">
+                <span>What do you see?</span>
+                <button id="reading-close" class="close" type="button" aria-label="Close">&times;</button>
+            </div>
+            <div class="window-body">
+                <label for="reading-input">Tell the sky what you see in this cloud:</label>
+                <div class="row">
+                    <input id="reading-input" type="text" maxlength="40" placeholder="a dog, a ship, my grandma...">
+                    <button class="xp-button" type="submit">Tell the sky</button>
+                </div>
+                <!-- the "read X times" line -->
+                <p id="reading-info"></p>
+            </div>
+        </form>
+
+        <!-- intro window -->
+        <div id="intro">
+            <div class="xp-window">
+                <div class="title-bar">
+                    <span>Cloud Reading</span>
+                    <button id="intro-close" class="close" type="button" aria-label="Close">&times;</button>
+                </div>
+                <div class="window-body">
+                    <h2>Lie back and look up.</h2>
+                    <p>Click a cloud and tell the sky what you see in it.</p>
+                    <p>Everyone else's readings float around the clouds. The more people see the same thing, the louder it gets.</p>
+                    <div class="buttons">
+                        <button id="intro-button" class="xp-button" type="button">Look up</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- time zone window, opens from start -->
+        <div id="timezone" class="xp-window">
+            <div class="title-bar">
+                <span>Time Zone</span>
+                <button id="timezone-close" class="close" type="button" aria-label="Close">&times;</button>
+            </div>
+            <div class="window-body">
+                <p>What time zone are you in?</p>
+                <p id="timezone-detected"></p>
+                <select id="timezone-select"></select>
+                <p id="timezone-preview"></p>
+                <div class="buttons">
+                    <button id="timezone-ok" class="xp-button" type="button">OK</button>
+                    <button id="timezone-cancel" class="xp-button" type="button">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- taskbar -->
+        <footer id="taskbar">
+            <!-- start button, opens the time zone window -->
+            <button id="start-button" type="button">
+                <svg class="icon" viewBox="0 0 48 34" aria-hidden="true">
+                    <circle cx="15" cy="21" r="10" />
+                    <circle cx="26" cy="14" r="12" />
+                    <circle cx="36" cy="21" r="9" />
+                    <rect x="8" y="20" width="34" height="11" rx="5" />
+                </svg>
+                start
+            </button>
+            <div id="task">Cloud Reading</div>
+            <!-- tray: reading count + clock -->
+            <div id="tray">
+                <span id="count"></span>
+                <span id="clock"></span>
+            </div>
+        </footer>
+
+        <!-- p5 saved locally so it works without wifi, then my scripts -->
+        <script src="{{ url_for('static', filename='js/p5.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/clouds.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/reading.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/whispers.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/timezone.js') }}"></script>
+    </body>
+</html>
