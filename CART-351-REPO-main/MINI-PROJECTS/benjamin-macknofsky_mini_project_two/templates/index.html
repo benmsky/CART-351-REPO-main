@@ -13,16 +13,40 @@
         <!-- the hill -->
         <div id="grass"></div>
 
-        <!-- desktop icon, brings the intro back -->
-        <button id="title" type="button">
-            <svg class="icon" viewBox="0 0 48 34" aria-hidden="true">
-                <circle cx="15" cy="21" r="10" />
-                <circle cx="26" cy="14" r="12" />
-                <circle cx="36" cy="21" r="9" />
-                <rect x="8" y="20" width="34" height="11" rx="5" />
-            </svg>
-            <span>Cloud Reading</span>
-        </button>
+        <!-- desktop icons down the left side -->
+        <div id="desktop">
+            <!-- brings the intro back -->
+            <button id="title" class="desktop-icon" type="button">
+                <svg class="icon" viewBox="0 0 48 34" aria-hidden="true">
+                    <circle cx="15" cy="21" r="10" />
+                    <circle cx="26" cy="14" r="12" />
+                    <circle cx="36" cy="21" r="9" />
+                    <rect x="8" y="20" width="34" height="11" rx="5" />
+                </svg>
+                <span>Cloud Reading</span>
+            </button>
+
+            <!-- every sky so far -->
+            <button id="archive-icon" class="desktop-icon" type="button">
+                <svg class="icon" viewBox="0 0 48 34" aria-hidden="true">
+                    <rect x="9" y="4" width="30" height="27" rx="3" />
+                    <rect x="13" y="12" width="22" height="15" fill="#4a92ea" />
+                    <circle cx="20" cy="21" r="4" />
+                    <circle cx="26" cy="19" r="5" />
+                    <circle cx="31" cy="22" r="3.5" />
+                </svg>
+                <span>Old Skies</span>
+            </button>
+
+            <!-- search all the readings -->
+            <button id="search-icon" class="desktop-icon" type="button">
+                <svg class="icon" viewBox="0 0 48 34" aria-hidden="true">
+                    <circle cx="21" cy="14" r="10" fill="none" stroke="#ffffff" stroke-width="4" />
+                    <rect x="27" y="20" width="6" height="14" rx="2" transform="rotate(-45 30 27)" />
+                </svg>
+                <span>Search</span>
+            </button>
+        </div>
 
         <!-- the box that pops up when you click a cloud -->
         <form id="reading" class="xp-window" autocomplete="off">
@@ -52,12 +76,46 @@
                     <h2>Lie back and look up.</h2>
                     <p>Click a cloud and tell the sky what you see in it.</p>
                     <p>Everyone else's readings float around the clouds. The more people see the same thing, the louder it gets.</p>
+                    {% if is_today %}
                     <p class="sky-note">This is <b>Sky #{{ sky_number }}</b>. Tomorrow there's a new one.</p>
+                    {% else %}
+                    <!-- looking at an old sky, you can only look -->
+                    <p class="sky-note">This is <b>Sky #{{ sky_number }}</b>, an old sky. You can look at what people saw, but you can't add to it anymore. <a href="/">Back to today's sky</a></p>
+                    {% endif %}
                     <div class="buttons">
                         <button id="intro-button" class="xp-button" type="button">Look up</button>
                     </div>
                 </div>
             </div>
+        </div>
+
+        <!-- old skies window, every sky so far -->
+        <div id="archive" class="xp-window side-window">
+            <div class="title-bar">
+                <span>Old Skies</span>
+                <button id="archive-close" class="close" type="button" aria-label="Close">&times;</button>
+            </div>
+            <div class="window-body">
+                <p>Every sky so far. Click one to go look at it.</p>
+                <ul id="archive-list" class="list"></ul>
+            </div>
+        </div>
+
+        <!-- search window, looks through every reading ever -->
+        <div id="search" class="xp-window side-window">
+            <div class="title-bar">
+                <span>Search</span>
+                <button id="search-close" class="close" type="button" aria-label="Close">&times;</button>
+            </div>
+            <form id="search-form" class="window-body" autocomplete="off">
+                <label for="search-input">Has anyone else seen it? Look through every sky:</label>
+                <div class="row">
+                    <input id="search-input" type="text" maxlength="40" placeholder="a dog, a boat...">
+                    <button class="xp-button" type="submit">Search</button>
+                </div>
+                <p id="search-info"></p>
+                <ul id="search-list" class="list"></ul>
+            </form>
         </div>
 
         <!-- time zone window, opens from start -->
@@ -90,7 +148,7 @@
                 </svg>
                 start
             </button>
-            <div id="task">Cloud Reading · Sky #{{ sky_number }}</div>
+            <div id="task">Cloud Reading · Sky #{{ sky_number }}{% if not is_today %} (old){% endif %}</div>
             <!-- tray: reading count + clock -->
             <div id="tray">
                 <span id="count"></span>
@@ -104,11 +162,13 @@
         <script>
             const SKY_DAY = "{{ day }}";
             const SKY_NUMBER = {{ sky_number }};
+            const IS_TODAY = {{ "true" if is_today else "false" }};
         </script>
         <script src="{{ url_for('static', filename='js/clouds.js') }}"></script>
         <script src="{{ url_for('static', filename='js/daylight.js') }}"></script>
         <script src="{{ url_for('static', filename='js/reading.js') }}"></script>
         <script src="{{ url_for('static', filename='js/whispers.js') }}"></script>
         <script src="{{ url_for('static', filename='js/timezone.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/archive.js') }}"></script>
     </body>
 </html>

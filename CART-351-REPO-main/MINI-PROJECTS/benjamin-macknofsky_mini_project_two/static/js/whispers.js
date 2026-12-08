@@ -21,10 +21,11 @@ let allReadings = {};
 
 async function loadReadings() {
     try {
-        // grab everything from /api/guesses in app.py
-        const response = await fetch("/api/guesses");
+        // grab the readings for the sky on screen from /api/guesses in app.py
+        const response = await fetch("/api/guesses?day=" + SKY_DAY);
         allReadings = await response.json();
         updateCount();
+        showInfo(); // reading.js, fixes the box if it opened before these came in
     } catch (error) {
         console.log("couldn't get the readings:", error);
     }

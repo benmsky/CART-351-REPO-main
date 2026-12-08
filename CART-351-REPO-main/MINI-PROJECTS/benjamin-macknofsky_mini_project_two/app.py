@@ -3,9 +3,10 @@
 from flask import Flask, render_template, request, jsonify
 from flask_pymongo import PyMongo
 from dotenv import load_dotenv
-from datetime import datetime, timezone, date
+from datetime import datetime, timezone, date, timedelta
 from zoneinfo import ZoneInfo
 import os
+import re
 
 # the mongo login is in the .env (never goes on github)
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -65,7 +66,7 @@ def index():
             day = asked
     except ValueError:
         pass
-    return render_template("index.html", day=day, sky_number=sky_number(day))
+    return render_template("index.html", day=day, sky_number=sky_number(day), is_today=(day == today_key()))
 
 
 # FETCH POST: someone saw something, it gets saved in mongo
@@ -103,6 +104,44 @@ def add_guess():
 def get_guesses():
     day = request.args.get("day", today_key())
     return jsonify(group_by_cloud(readings.find({"day": day}).sort("time", 1)))
+
+
+# FETCH GET: the list of every sky so far for the old skies window, newest first
+# each one has how many readings it got and what people saw the most
+@app.route("/api/skies")
+def get_skies():
+    # mongo counts how many times each thing got said on each day
+    counted = readings.aggregate([
+        {"$group": {"_id": {"day": "$day", "text": {"$toLower": "$text"}}, "count": {"$sum": 1}}},
+        {"$sort": {"count": -1}}
+    ])
+    totals, top = {}, {}
+    for c in counted:
+        day = c["_id"]["day"]
+        totals[day] = totals.get(day, 0) + c["count"]
+        top.setdefault(day, c["_id"]["text"])  # sorted already so the first one is the most said
+
+    today = date.fromisoformat(today_key())
+    skies = []
+    for n in range((today - FIRST_SKY).days, -1, -1):
+        day = (FIRST_SKY + timedelta(days=n)).isoformat()
+        skies.append({"day": day, "number": sky_number(day), "count": totals.get(day, 0), "top": top.get(day, "")})
+    return jsonify(skies)
+
+
+# FETCH GET: search every reading ever for a word, like ?q=dog
+# it finds it anywhere in the reading, so "dog" finds "a dog" and "hotdog" too
+@app.route("/api/search")
+def search():
+    q = " ".join(request.args.get("q", "").split())[:MAX_LENGTH]
+    if q == "":
+        return jsonify({"query": q, "total": 0, "results": []})
+
+    # re.escape so stuff like "?" or "." just counts as a normal letter
+    query = {"text": {"$regex": re.escape(q), "$options": "i"}}
+    found = readings.find(query).sort("time", -1).limit(60)
+    results = [{"text": d["text"], "day": d["day"], "number": sky_number(d["day"]), "cloud": d["cloud"]} for d in found]
+    return jsonify({"query": q, "total": readings.count_documents(query), "results": results})
 
 
 #run

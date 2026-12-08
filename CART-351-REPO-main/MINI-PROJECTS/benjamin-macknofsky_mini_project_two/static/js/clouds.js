@@ -48,6 +48,11 @@ function setup() {
     // stars + the time of day (daylight.js)
     makeStars();
     updateDaylight();
+
+    // coming from a search result, ?cloud=3 picks that cloud right away (archive.js makes the link)
+    const asked = new URLSearchParams(location.search).get("cloud");
+    const picked = clouds.find(c => asked !== null && c.id === Number(asked));
+    if (picked) openReading(picked);
 }
 
 function draw() {

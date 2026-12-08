@@ -53,9 +53,22 @@ function skyClicked(x, y) {
 function openReading(cloud) {
     selectedCloud = cloud;
     input.value = "";
-    info.textContent = cloudInfo(cloud.id); // the "read 5 times" line, from whispers.js
+    showInfo();
     form.classList.add("open");
+
+    // old skies are just for looking, no typing
+    if (!IS_TODAY) {
+        form.classList.add("old");
+        return;
+    }
     input.focus();
+}
+
+// the "read 5 times" line (cloudInfo is in whispers.js)
+// whispers.js runs this again once the readings load, in case the box opened first
+function showInfo() {
+    if (!selectedCloud) return;
+    info.textContent = cloudInfo(selectedCloud.id) + (IS_TODAY ? "" : ". This sky is over, you can only look.");
 }
 
 function closeReading() {
@@ -75,7 +88,7 @@ form.addEventListener("submit", async function (event) {
     event.preventDefault(); // don't let the page reload
 
     const guess = input.value.trim();
-    if (guess === "" || !selectedCloud) return;
+    if (guess === "" || !selectedCloud || !IS_TODAY) return;
 
     const cloud = selectedCloud;
     closeReading();
