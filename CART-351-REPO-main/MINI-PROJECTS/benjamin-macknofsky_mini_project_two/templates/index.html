@@ -52,6 +52,7 @@
                     <h2>Lie back and look up.</h2>
                     <p>Click a cloud and tell the sky what you see in it.</p>
                     <p>Everyone else's readings float around the clouds. The more people see the same thing, the louder it gets.</p>
+                    <p class="sky-note">This is <b>Sky #{{ sky_number }}</b>. Tomorrow there's a new one.</p>
                     <div class="buttons">
                         <button id="intro-button" class="xp-button" type="button">Look up</button>
                     </div>
@@ -89,7 +90,7 @@
                 </svg>
                 start
             </button>
-            <div id="task">Cloud Reading</div>
+            <div id="task">Cloud Reading · Sky #{{ sky_number }}</div>
             <!-- tray: reading count + clock -->
             <div id="tray">
                 <span id="count"></span>
@@ -99,6 +100,11 @@
 
         <!-- p5 saved locally so it works without wifi, then my scripts -->
         <script src="{{ url_for('static', filename='js/p5.min.js') }}"></script>
+        <!-- which day's sky to draw (flask fills this in) -->
+        <script>
+            const SKY_DAY = "{{ day }}";
+            const SKY_NUMBER = {{ sky_number }};
+        </script>
         <script src="{{ url_for('static', filename='js/clouds.js') }}"></script>
         <script src="{{ url_for('static', filename='js/reading.js') }}"></script>
         <script src="{{ url_for('static', filename='js/whispers.js') }}"></script>

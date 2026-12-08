@@ -3,7 +3,8 @@
 from flask import Flask, render_template, request, jsonify
 from flask_pymongo import PyMongo
 from dotenv import load_dotenv
-from datetime import datetime, timezone
+from datetime import datetime, timezone, date
+from zoneinfo import ZoneInfo
 import os
 
 # the mongo login is in the .env (never goes on github)
@@ -25,6 +26,21 @@ NUM_CLOUDS = 7
 # 40 letters max, plenty for a cloud
 MAX_LENGTH = 40
 
+# a new sky every day, like wordle. the day flips at midnight montreal time
+HOME_ZONE = ZoneInfo("America/Toronto")
+# sky #1 was nov 16, the day I presented mini 1
+FIRST_SKY = date(2026, 11, 16)
+
+
+# today's date as text, like "2026-12-07"
+def today_key():
+    return datetime.now(HOME_ZONE).strftime("%Y-%m-%d")
+
+
+# which sky number a day is, like wordle's puzzle number
+def sky_number(day):
+    return (date.fromisoformat(day) - FIRST_SKY).days + 1
+
 
 # turns mongo documents into the same shape the page already knows from mini 1:
 # { "3": [ {"text": "a dog", "time": "..."} ], "5": [...] }
@@ -38,10 +54,18 @@ def group_by_cloud(docs):
     return grouped
 
 
-# main page
+# main page. it gets told what day it is so it knows which sky to draw
 @app.route("/")
 def index():
-    return render_template("index.html")
+    day = today_key()
+    # ?day=2026-12-05 shows an older sky instead (no future skies, no peeking)
+    asked = request.args.get("day", "")
+    try:
+        if FIRST_SKY <= date.fromisoformat(asked) <= date.fromisoformat(day):
+            day = asked
+    except ValueError:
+        pass
+    return render_template("index.html", day=day, sky_number=sky_number(day))
 
 
 # FETCH POST: someone saw something, it gets saved in mongo
@@ -61,23 +85,24 @@ def add_guess():
         return jsonify({"error": "you have to see something"}), 400
     guess = guess[:MAX_LENGTH]
 
-    now = datetime.now(timezone.utc)
+    day = today_key()
     readings.insert_one({
         "cloud": cloud,
         "text": guess,
-        "time": now,
-        "day": now.strftime("%Y-%m-%d")  # which day's sky it was (for later)
+        "time": datetime.now(timezone.utc),
+        "day": day  # which day's sky it was
     })
 
-    # send back everything people said about that cloud
-    found = readings.find({"cloud": cloud}).sort("time", 1)
+    # send back everything people said about that cloud today
+    found = readings.find({"cloud": cloud, "day": day}).sort("time", 1)
     return jsonify({"cloud": cloud, "readings": group_by_cloud(found).get(str(cloud), [])})
 
 
-# FETCH GET: the page wants all the readings
+# FETCH GET: the page wants the readings for one day's sky (today if it doesn't say)
 @app.route("/api/guesses")
 def get_guesses():
-    return jsonify(group_by_cloud(readings.find().sort("time", 1)))
+    day = request.args.get("day", today_key())
+    return jsonify(group_by_cloud(readings.find({"day": day}).sort("time", 1)))
 
 
 #run

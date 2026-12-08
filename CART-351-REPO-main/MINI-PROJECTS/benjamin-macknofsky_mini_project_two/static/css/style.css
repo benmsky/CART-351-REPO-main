@@ -231,6 +231,11 @@ body {
     line-height: 1.45;
 }
 
+/* the sky number line */
+#intro .sky-note {
+    color: #0b3c9c;
+}
+
 #intro .buttons {
     margin-top: 14px;
     text-align: right;

@@ -5,7 +5,6 @@
 
 const NUM_CLOUDS = 7;   // 7 clouds, has to match app.py
 const MARGIN = 260;     // how far off screen a cloud goes before it loops back around
-const SKY_SEED = 5;     // tried a bunch of seeds, 5 spreads them out the best
 
 // every kind of cloud is the same recipe, just different numbers:
 // how many puffs, how wide and tall, puff sizes, how many limbs, and the max size [width, height]
@@ -16,7 +15,13 @@ const KINDS = {
     creature:  { puffs: 6,  wide: 60,  tall: 20,  r: [36, 58], limbs: 3, max: [400, 185] },
     scattered: { puffs: 14, wide: 170, tall: 22,  r: [20, 34], limbs: 0, max: [440, 135] }
 };
-const SKY = ["creature", "big", "long", "tower", "creature", "scattered", "big"]; // cloud 0 is a creature, cloud 1 is big, etc
+
+// a new sky every day. SKY_DAY comes from flask (like "2026-12-07"),
+// so everyone gets the same clouds today and different ones tomorrow
+const DAY_SEED = dayToNumber(SKY_DAY);
+
+// which kinds of clouds show up today, picked with the day's seed
+const SKY = pickKinds();
 
 let clouds = [];
 let selectedCloud = null; // whichever cloud got clicked (reading.js uses this too)
@@ -30,8 +35,13 @@ function setup() {
     // sky gets clicked, reading.js handles it
     canvas.elt.addEventListener("pointerdown", e => skyClicked(e.clientX, e.clientY));
 
-    for (let i = 0; i < NUM_CLOUDS; i++) clouds.push(makeCloud(i));
-    scatterClouds();
+    // try the day's seed first. if a cloud couldn't fit, try the next seed (still the same for everyone)
+    for (let attempt = 0; attempt < 30; attempt++) {
+        clouds = [];
+        for (let i = 0; i < NUM_CLOUDS; i++) clouds.push(makeCloud(i));
+        scatterClouds(DAY_SEED + attempt);
+        if (clouds.length === NUM_CLOUDS) break;
+    }
     clouds.sort((a, b) => a.size - b.size); // small ones first so the big ones end up on top
     for (const cloud of clouds) paintCloud(cloud);
 }
@@ -64,7 +74,7 @@ function windowResized() {
 // the id is the seed so each cloud looks the same for everyone, which matters for the readings
 
 function makeCloud(id) {
-    const rand = seededRandom(id * 9973 + 17);
+    const rand = seededRandom(id * 9973 + 17 + DAY_SEED);
     const between = (min, max) => min + rand() * (max - min);
     const kind = KINDS[SKY[id]];
     let puffs = [];
@@ -106,8 +116,8 @@ function makeCloud(id) {
 const tallness = c => (c.height + 10) / 590;  // how much of the sky it takes up, up and down
 const wideness = c => (c.width + 50) / 1500;  // and side to side (a bit extra just to be safe)
 
-function scatterClouds() {
-    const rand = seededRandom(SKY_SEED);
+function scatterClouds(seed) {
+    const rand = seededRandom(seed);
     const between = (min, max) => min + rand() * (max - min);
     const placed = [];
 
@@ -169,7 +179,7 @@ function placeCloud(c, placed, between) {
 // so each cloud gets painted once onto a picture and then I just move the picture
 
 function paintCloud(cloud) {
-    const rand = seededRandom(cloud.id * 31 + 5);
+    const rand = seededRandom(cloud.id * 31 + 5 + DAY_SEED);
     const PAINT = 1.25, PAD = 50; // paint it at the biggest size it'll be, plus room for the blur
     const w = Math.ceil((cloud.width + PAD * 2) * PAINT), h = Math.ceil((cloud.height + PAD * 2) * PAINT);
     const g = createGraphics(w, h), ctx = g.drawingContext;
@@ -236,6 +246,22 @@ function cloudAt(mx, my) {
         if (c.puffs.some(p => dist(mx, my, c.x + p.x * s, c.y + p.y * s) < p.r * s)) return c;
     }
     return null;
+}
+
+// turns the date into a number to use as a seed
+function dayToNumber(day) {
+    let n = 7;
+    for (const ch of day) n = (n * 31 + ch.charCodeAt(0)) % 1000003;
+    return n;
+}
+
+// today's lineup of cloud kinds, random but the same for everyone today
+function pickKinds() {
+    const rand = seededRandom(DAY_SEED);
+    const names = Object.keys(KINDS);
+    const list = [];
+    for (let i = 0; i < NUM_CLOUDS; i++) list.push(names[Math.floor(rand() * names.length)]);
+    return list;
 }
 
 // bigger clouds on big screens, smaller on small ones
