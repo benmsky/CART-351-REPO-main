@@ -100,6 +100,7 @@ document.getElementById("timezone-ok").addEventListener("click", function () {
     shownZone = tzSelect.value;
     localStorage.setItem("cloudReadingZone", shownZone);
     updateClock();
+    updateDaylight(); // the sky switches to the time there (daylight.js)
     closeTimezone();
 });
 document.getElementById("timezone-cancel").addEventListener("click", closeTimezone);

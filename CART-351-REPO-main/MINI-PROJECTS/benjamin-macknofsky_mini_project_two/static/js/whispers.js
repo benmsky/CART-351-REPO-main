@@ -142,7 +142,7 @@ function drawWhispers(seconds) {
             const y = cloud.y + Math.sin(angle) * ovalH + Math.sin(seconds * 0.8 + i * 2) * 3;
 
             textSize(size);
-            fill(55, 105, 165, alpha);
+            fill(...LIGHT.whisper, alpha); // dark blue in the day, light at night (daylight.js)
             text(w.text, x, y);
         }
     }

@@ -44,6 +44,10 @@ function setup() {
     }
     clouds.sort((a, b) => a.size - b.size); // small ones first so the big ones end up on top
     for (const cloud of clouds) paintCloud(cloud);
+
+    // stars + the time of day (daylight.js)
+    makeStars();
+    updateDaylight();
 }
 
 function draw() {
@@ -51,6 +55,7 @@ function draw() {
 
     // going off the real clock so everyone sees the same sky at the same time
     const seconds = Date.now() / 1000;
+    drawStars(seconds); // only shows at night (daylight.js)
     for (const cloud of clouds) {
         // slides across and comes back on the other side
         const span = width + MARGIN * 2;
@@ -231,7 +236,8 @@ function drawCloud(cloud, seconds) {
         drawingContext.shadowColor = "rgba(255, 220, 120, 0.95)";
         drawingContext.shadowBlur = 35;
     }
-    image(cloud.picture, cloud.x - w / 2, cloud.y - h / 2, w, h);
+    // shown = the picture tinted for the time of day (daylight.js)
+    image(cloud.shown || cloud.picture, cloud.x - w / 2, cloud.y - h / 2, w, h);
     pop();
 }
 
