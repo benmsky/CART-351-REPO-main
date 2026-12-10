@@ -78,7 +78,10 @@
                     <p>Everyone else's readings float around the clouds. The more people see the same thing, the louder it gets.</p>
                     {% if is_today %}
                     <p class="sky-note">This is <b>Sky #{{ sky_number }}</b>. Tomorrow there's a new one.</p>
-                    {% else %}
+                    {% endif %}
+                    <!-- only shows on days I shaped the clouds myself (handmade.js) -->
+                    <p id="handmade-note" class="sky-note" hidden>This one's a preview. I shaped these clouds myself instead of letting the code make random ones, to show what a sky made by a person could look like. Normally the code makes them.</p>
+                    {% if not is_today %}
                     <!-- looking at an old sky, you can only look -->
                     <p class="sky-note">This is <b>Sky #{{ sky_number }}</b>, an old sky. You can look at what people saw, but you can't add to it anymore. <a href="/">Back to today's sky</a></p>
                     {% endif %}
@@ -164,6 +167,7 @@
             const SKY_NUMBER = {{ sky_number }};
             const IS_TODAY = {{ "true" if is_today else "false" }};
         </script>
+        <script src="{{ url_for('static', filename='js/handmade.js') }}"></script>
         <script src="{{ url_for('static', filename='js/clouds.js') }}"></script>
         <script src="{{ url_for('static', filename='js/daylight.js') }}"></script>
         <script src="{{ url_for('static', filename='js/reading.js') }}"></script>

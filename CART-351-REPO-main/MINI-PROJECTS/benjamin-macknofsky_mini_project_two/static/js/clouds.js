@@ -84,6 +84,9 @@ function windowResized() {
 // the id is the seed so each cloud looks the same for everyone, which matters for the readings
 
 function makeCloud(id) {
+    // a sky I shaped myself, skip the random part (handmade.js)
+    if (HANDMADE) return shapedCloud(id, HANDMADE[id]);
+
     const rand = seededRandom(id * 9973 + 17 + DAY_SEED);
     const between = (min, max) => min + rand() * (max - min);
     const kind = KINDS[SKY[id]];
@@ -115,6 +118,17 @@ function makeCloud(id) {
     const size = Math.min(1, kind.max[0] / (maxX - minX), kind.max[1] / (maxY - minY)) * between(0.9, 1.05);
     puffs = puffs.map(p => ({ x: (p.x - (minX + maxX) / 2) * size, y: (p.y - (minY + maxY) / 2) * size, r: p.r * size }));
 
+    return { id: id, puffs: puffs, size: size, width: (maxX - minX) * size, height: (maxY - minY) * size };
+}
+
+
+// same as the end of makeCloud but for my own shapes. these can get bigger so you can tell what they are
+function shapedCloud(id, list) {
+    let puffs = list.map(([x, y, r]) => ({ x: x, y: y, r: r }));
+    const minX = Math.min(...puffs.map(p => p.x - p.r)), maxX = Math.max(...puffs.map(p => p.x + p.r));
+    const minY = Math.min(...puffs.map(p => p.y - p.r)), maxY = Math.max(...puffs.map(p => p.y + p.r));
+    const size = Math.min(330 / (maxX - minX), 200 / (maxY - minY));
+    puffs = puffs.map(p => ({ x: (p.x - (minX + maxX) / 2) * size, y: (p.y - (minY + maxY) / 2) * size, r: p.r * size }));
     return { id: id, puffs: puffs, size: size, width: (maxX - minX) * size, height: (maxY - minY) * size };
 }
 
