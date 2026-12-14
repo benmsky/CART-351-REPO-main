@@ -16,6 +16,22 @@ const CHECK_EVERY = 10;         // check for new ones every 10 seconds
 // my copy of guesses.json
 let allReadings = {};
 
+// no spoilers. you only see what people said about a cloud after you add your own
+// remembers which clouds you read today (on this computer), old skies show everything
+const MINE_KEY = "cloudReadingMine-" + SKY_DAY;
+let myClouds = JSON.parse(localStorage.getItem(MINE_KEY) || "[]");
+
+function canSee(cloudId) {
+    return !IS_TODAY || myClouds.includes(cloudId);
+}
+
+// reading.js calls this after you send one
+function markMine(cloudId) {
+    if (myClouds.includes(cloudId)) return;
+    myClouds.push(cloudId);
+    localStorage.setItem(MINE_KEY, JSON.stringify(myClouds));
+}
+
 
 // 2. GETTING EVERYONE'S READINGS (fetch GET)
 
@@ -112,6 +128,7 @@ function drawWhispers(seconds) {
     noStroke();
 
     for (const cloud of clouds) {
+        if (!canSee(cloud.id)) continue; // hidden until you add yours
         const top = topReadings(cloud.id);
         if (top.length === 0) continue;
 

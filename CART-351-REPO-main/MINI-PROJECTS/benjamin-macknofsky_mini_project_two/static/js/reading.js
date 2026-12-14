@@ -68,7 +68,10 @@ function openReading(cloud) {
 // whispers.js runs this again once the readings load, in case the box opened first
 function showInfo() {
     if (!selectedCloud) return;
-    info.textContent = cloudInfo(selectedCloud.id) + (IS_TODAY ? "" : ". This sky is over, you can only look.");
+    let extra = "";
+    if (!IS_TODAY) extra = ". This sky is over, you can only look.";
+    else if (!canSee(selectedCloud.id) && (allReadings[selectedCloud.id] || []).length > 0) extra = ". Add yours to see what people saw.";
+    info.textContent = cloudInfo(selectedCloud.id) + extra;
 }
 
 function closeReading() {
@@ -111,6 +114,7 @@ form.addEventListener("submit", async function (event) {
         console.log("cloud " + result.cloud + " has been read " + result.readings.length + " time(s)");
 
         // show it in the whispers right away instead of waiting
+        markMine(result.cloud); // now you get to see everyone else's (whispers.js)
         readingsUpdated(result.cloud, result.readings);
 
         // float the words up off the cloud
